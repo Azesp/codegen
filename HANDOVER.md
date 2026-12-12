@@ -4,3 +4,9 @@ Read [governance milestones](https://github.com/Azesp/azesp-governance/blob/main
 ## Next executable work — M04
 Read governance issues #80 and #87. Verify compiler/SDK/IDE suitability and architecture acceptance. First slice: incremental typed binding, validation, diagnostics, deterministic metadata, packed consumer tests; no runtime Roslyn dependency. Domain-specific repository generators belong to Data Access.
 Read [central milestones](https://github.com/Azesp/azesp-governance/blob/main/MILESTONES.md) and [knowledge rollout #90](https://github.com/Azesp/azesp-governance/issues/90). Verify applicable mandatory foundation gates and exact dependency suitability. No implementation completion or new architecture approval implied.
+
+## R07 isolated compiler validation
+
+Run `bash tests/compiler/check.sh /path/to/dotnet-sdk-10.0.405-linux-x64.tar.gz` using the archive in the [workflow](.github/workflows/compiler-fixtures.yml). Compare two independent model builds, then verify the valid consumer and four rejected calls. These diagnostics come from the SDK compiler. A future generator must distinguish a required nullable initializer from a non-null constraint and preserve omitted defaults separately from explicit zero and null.
+
+Before generator implementation verify R04/R05 acceptance, #80/#87 signatures, compiler compatibility and writer assignment. This fixture uses neither shared draft package, external analyzers nor provider code.
