@@ -13,3 +13,5 @@ Codex review follow-up for SOL-03 on #11. Recheck current CI and request indepen
 ## SOL-05/06/07 review corrections
 
 Codex interactive, issue #11. Regression coverage updated. Recheck CI and obtain fresh independent review on the new head.
+
+#14 catalog binding generator consumes actual Attributes metadata. See README.md for the local feed and tests. SDK 10.0.405 only. Keep Roslyn out of the consumer runtime. Pending independent review, no publication.

@@ -2,6 +2,10 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Azesp.CodeGen.Tests", "tests\compiler\Azesp.CodeGen.Tests.csproj", "{27F268A7-0C58-5951-B3BA-A108A3106383}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Azesp.CodeGen", "src\Azesp.CodeGen\Azesp.CodeGen.csproj", "{4FC7BCDE-B1AA-542C-971A-8CBD4B537AD2}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Azesp.CodeGen.Smoke", "tests\Azesp.CodeGen.Smoke\Azesp.CodeGen.Smoke.csproj", "{BC61FD5C-5FBF-5964-9E8A-E16D0901C099}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -12,5 +16,13 @@ Global
 		{27F268A7-0C58-5951-B3BA-A108A3106383}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{27F268A7-0C58-5951-B3BA-A108A3106383}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{27F268A7-0C58-5951-B3BA-A108A3106383}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4FC7BCDE-B1AA-542C-971A-8CBD4B537AD2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4FC7BCDE-B1AA-542C-971A-8CBD4B537AD2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4FC7BCDE-B1AA-542C-971A-8CBD4B537AD2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4FC7BCDE-B1AA-542C-971A-8CBD4B537AD2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BC61FD5C-5FBF-5964-9E8A-E16D0901C099}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BC61FD5C-5FBF-5964-9E8A-E16D0901C099}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BC61FD5C-5FBF-5964-9E8A-E16D0901C099}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BC61FD5C-5FBF-5964-9E8A-E16D0901C099}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

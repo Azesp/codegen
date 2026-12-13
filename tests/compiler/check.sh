@@ -2,6 +2,7 @@
 set -euo pipefail
 source_dir=$(cd "$(dirname "$0")" && pwd)
 archive=$(realpath "${1:?Linux x64 SDK archive required}")
+attrs=$(realpath "${2:-$source_dir/../../../attributes/src/Azesp.Attributes}")
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 cd "$work"
@@ -20,16 +21,19 @@ dotnet() {
     DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_CLI_UI_LANGUAGE=en-US \
     DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=1 "$sdk/dotnet" "$@"
 }
-# Exercise both formats against an empty source before the independent probes.
+env -i HOME="$work" PATH=/usr/bin:/bin DOTNET_ROOT="$sdk" DOTNET_CLI_HOME="$work" \
+  DOTNET_CLI_TELEMETRY_OPTOUT=1 bash "$source_dir/pack-attributes.sh" "$attrs" "$work/feed"
+# The only source is the verified local Attributes package.
 (
   cd "$source_dir/../.."
-  printf '<configuration><packageSources><clear/></packageSources></configuration>' > "$work/offline.config"
+  printf '<configuration><packageSources><clear/><add key="local" value="%s/feed"/></packageSources></configuration>' "$work" > "$work/offline.config"
   for solution in Azesp.CodeGen.sln Azesp.CodeGen.slnx; do
     dotnet restore "$solution" -m:1 --configfile "$work/offline.config"
     for configuration in Debug Release; do
       dotnet build "$solution" -m:1 -c "$configuration" --no-incremental --no-restore
       dotnet test "$solution" -m:1 -c "$configuration" --no-build --no-restore | tee "$work/assertions.log"
       grep -Fq 'Passed Azesp.CodeGen.Tests assertions' "$work/assertions.log"
+      grep -Fq 'Passed Azesp.CodeGen.Smoke assertions' "$work/assertions.log"
     done
   done
 )
@@ -68,3 +72,35 @@ grep -q 'Invalid.cs(2,.*error CS9035:' errors
 grep -q 'Invalid.cs(3,.*error CS0029:' errors
 grep -q 'Invalid.cs(4,.*error CS8625:' errors
 grep -q 'Invalid.cs(5,.*error CS8852:' errors
+
+# Exercise real compiler diagnostics and output against the same local package.
+analyzer="$source_dir/../../src/Azesp.CodeGen/bin/Release/net10.0/Azesp.CodeGen.dll"
+attrs_dll="$source_dir/../Azesp.CodeGen.Smoke/bin/Release/net10.0/Azesp.Attributes.dll"
+bindings() {
+  compile -target:library -analyzer:"$analyzer" -reference:"$attrs_dll" "$@"
+}
+cat > Alias.cs <<'CS'
+using Azesp.Attributes;
+public class Row {
+    [BindingAlias("product")] public string Name => "";
+    [Sensitive, BindingAlias("secret")] public string Token => "";
+}
+CS
+for dir in alpha beta; do
+  mkdir -p "$dir/generated"
+  cp Alias.cs "$dir/"
+  (cd "$dir" && bindings -generatedfilesout:generated -out:Alias.dll Alias.cs)
+done
+diff -r alpha beta
+grep -rF --include='*.cs' '"product"' alpha/generated
+if grep -rE --include='*.cs' 'secret|Token' alpha/generated; then exit 1; fi
+for id in AZB001 AZB002; do
+  if [[ "$id" == AZB001 ]]; then
+    sed 's/"product"/" "/' Alias.cs > Bad.cs
+  else
+    sed 's/"product"/"SECRET"/' Alias.cs > Bad.cs
+  fi
+  if bindings -out:Bad.dll Bad.cs > errors; then exit 1; fi
+  grep -F "error $id:" errors
+  test ! -e Bad.dll
+done
