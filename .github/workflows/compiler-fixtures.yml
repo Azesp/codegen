@@ -1,28 +1,53 @@
 name: Isolated compiler fixtures
 on:
   pull_request:
-permissions: {}
+permissions:
+  contents: read
 jobs:
   compile:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - name: Compile public fixture at the reviewed head and run both solutions
-        shell: bash
+      - name: Verify complete public revision
         env:
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+          SOURCE: ${{ github.event.pull_request.head.repo.full_name }}
+          PRIVATE: ${{ github.event.repository.private }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
-          echo "Testing $HEAD_SHA"
-          mkdir -p tests/compiler
-          for file in validate-solutions.py Azesp.CodeGen.sln Azesp.CodeGen.slnx tests/compiler/Azesp.CodeGen.Tests.csproj tests/compiler/{Model.cs,Consumer.cs,Invalid.cs,check.sh}; do
-            curl -fsS --retry 2 --max-time 30 --proto '=https' \
-              "https://raw.githubusercontent.com/Azesp/codegen/$HEAD_SHA/$file" -o "$file"
-          done
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then SOURCE="$GITHUB_REPOSITORY"; fi
+          if [[ "$PRIVATE" != false || "$SOURCE" != "$GITHUB_REPOSITORY" ]]; then
+            echo "::error::Only same-repository public revisions are supported"
+            exit 1
+          fi
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
+          echo "Testing $REVISION"
+          gh api "repos/$SOURCE/git/trees/$REVISION?recursive=1" > "$RUNNER_TEMP/tree.json"
+          unset GH_TOKEN
+          curl -fsS --retry 2 --max-time 90 --proto '=https' "https://codeload.github.com/$SOURCE/tar.gz/$REVISION" |
+            tar -xz --strip-components=1
+          python3 -I - "$RUNNER_TEMP/tree.json" <<'PYTHON'
+          import hashlib, json, sys
+          from pathlib import Path
+          tree = json.loads(Path(sys.argv[1]).read_text())
+          if tree["truncated"] is not False:
+              raise SystemExit("Incomplete tree")
+          for item in tree["tree"]:
+              if item["type"] == "tree":
+                  continue
+              if item["mode"] not in ("100644", "100755"):
+                  raise SystemExit("Unsupported link or submodule")
+              data = Path(item["path"]).read_bytes()
+              if hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest() != item["sha"]:
+                  raise SystemExit("Archive differs from Git tree")
+          PYTHON
+      - name: Run offline solution and independent probes
+        run: |
+          set -euo pipefail
           sdk=$(mktemp -d "$RUNNER_TEMP/r03.XXXXXXXX")
           curl -fsSL --retry 2 --max-time 120 --proto '=https' --proto-redir '=https' \
             https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-linux-x64.tar.gz \
             -o "$sdk/sdk.tar.gz"
-          python3 validate-solutions.py Azesp.*.sln
+          python3 -I validate-solutions.py Azesp.CodeGen.sln --test-omission
           bash tests/compiler/check.sh "$sdk/sdk.tar.gz"
