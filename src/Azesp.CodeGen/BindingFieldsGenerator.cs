@@ -58,7 +58,8 @@ public sealed class BindingFieldsGenerator : IIncrementalGenerator
             foreach (var alias in aliases)
             {
                 if (type.TypeKind != TypeKind.Class || type.IsGenericType || type.ContainingType != null ||
-                    type.IsFileLocal || p.IsStatic || p.IsIndexer || p.GetMethod?.DeclaredAccessibility != Accessibility.Public ||
+                    type.IsFileLocal || p.IsStatic || p.IsIndexer ||
+                    p.DeclaredAccessibility != Accessibility.Public || p.GetMethod?.DeclaredAccessibility != Accessibility.Public ||
                     string.IsNullOrWhiteSpace(alias))
                 {
                     context.ReportDiagnostic(Diagnostic.Create(Invalid, p.Locations.FirstOrDefault()));

@@ -28,3 +28,8 @@ between annotated properties, including aliases of hidden fields. The compiler
 fixtures compare generated files and embedded-debug DLLs in two directories.
 The SDK supplies Roslyn at build time. No IDE compatibility, general analyzer
 package support or release is claimed.
+
+Binding is opt-in per property. A public getter on an unannotated property
+does not opt it in. A public property with a private setter is eligible when
+annotated. Non-public properties and non-public getters are rejected even
+when annotated. AZB003 reports a conflicting generated type name.

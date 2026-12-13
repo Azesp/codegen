@@ -108,3 +108,12 @@ for id in AZB001 AZB002 AZB003; do
   grep -F "error $id:" errors
   test ! -e Bad.dll
 done
+
+# C# requires a more restrictive accessor. Also check valid non-public shapes.
+for declaration in 'internal string Name => "";' 'public string Name { private get; set; } = "";' 'internal string Name { public get; set; } = "";'; do
+  sed "s/public string Name => \"\";/$declaration/" Alias.cs > Visibility.cs
+  if bindings -out:Visibility.dll Visibility.cs > errors; then exit 1; fi
+  grep -F 'error AZB001:' errors
+  if [[ "$declaration" == *"public get"* ]]; then grep -F 'error CS0273:' errors; fi
+  test ! -e Visibility.dll
+done
