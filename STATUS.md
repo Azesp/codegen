@@ -4,3 +4,6 @@ Public knowledge bootstrap verified; product PRs #1 and #2 merged. [Architecture
 ## Issue #11 preparation
 
 [Compiler fixtures](tests/compiler) cover model semantics, deterministic output and compiler diagnostics using only the scoped SDK and framework references. Runtime binding, generator packaging and analyzer compatibility remain unverified.
+
+## Solution rollout (#11)
+Codex interactive, owner-directed via Azesp/azesp-governance#184 and #90 comment 7666668245. Exercise model and consumer semantics from the solution and retain independent deterministic compiler probes and four negative cases. No generator or IDE compatibility claim. Verify exact-head CI, both formats and configuration parity before independent acceptance. IDE verification remains pending. No publication or production pin change.

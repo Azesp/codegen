@@ -1,14 +1,13 @@
 name: Isolated compiler fixtures
 on:
   pull_request:
-    paths: ['tests/compiler/**', '.github/workflows/compiler-fixtures.yml']
 permissions: {}
 jobs:
   compile:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - name: Compile public fixture at the reviewed head without package restore
+      - name: Compile public fixture at the reviewed head and run both solutions
         shell: bash
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -16,12 +15,14 @@ jobs:
           set -euo pipefail
           [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
           echo "Testing $HEAD_SHA"
-          for file in Model.cs Consumer.cs Invalid.cs check.sh; do
+          mkdir -p tests/compiler
+          for file in validate-solutions.py Azesp.CodeGen.sln Azesp.CodeGen.slnx tests/compiler/Azesp.CodeGen.Tests.csproj tests/compiler/{Model.cs,Consumer.cs,Invalid.cs,check.sh}; do
             curl -fsS --retry 2 --max-time 30 --proto '=https' \
-              "https://raw.githubusercontent.com/Azesp/codegen/$HEAD_SHA/tests/compiler/$file" -o "$file"
+              "https://raw.githubusercontent.com/Azesp/codegen/$HEAD_SHA/$file" -o "$file"
           done
           sdk=$(mktemp -d "$RUNNER_TEMP/r03.XXXXXXXX")
           curl -fsSL --retry 2 --max-time 120 --proto '=https' --proto-redir '=https' \
             https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-linux-x64.tar.gz \
             -o "$sdk/sdk.tar.gz"
-          bash check.sh "$sdk/sdk.tar.gz"
+          python3 validate-solutions.py Azesp.*.sln
+          bash tests/compiler/check.sh "$sdk/sdk.tar.gz"

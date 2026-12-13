@@ -1,0 +1,3 @@
+<Solution>
+  <Project Path="tests/compiler/Azesp.CodeGen.Tests.csproj" />
+</Solution>

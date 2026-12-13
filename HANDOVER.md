@@ -10,3 +10,6 @@ Read [central milestones](https://github.com/Azesp/azesp-governance/blob/main/MI
 Run `bash tests/compiler/check.sh /path/to/dotnet-sdk-10.0.405-linux-x64.tar.gz` using the archive in the [workflow](.github/workflows/compiler-fixtures.yml). Compare two independent model builds, then verify the valid consumer and four rejected calls. These diagnostics come from the SDK compiler. A future generator must distinguish a required nullable initializer from a non-null constraint and preserve omitted defaults separately from explicit zero and null.
 
 Before generator implementation verify R04/R05 acceptance, #80/#87 signatures, compiler compatibility and writer assignment. This fixture uses neither shared draft package, external analyzers nor provider code.
+
+## Solution rollout (#11)
+Codex interactive, owner-directed via Azesp/azesp-governance#184 and #90 comment 7666668245. Exercise model and consumer semantics from the solution and retain independent deterministic compiler probes and four negative cases. No generator or IDE compatibility claim. Verify exact-head CI, both formats and configuration parity before independent acceptance. IDE verification remains pending. No publication or production pin change.

@@ -20,6 +20,19 @@ dotnet() {
     DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_CLI_UI_LANGUAGE=en-US \
     DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=1 "$sdk/dotnet" "$@"
 }
+# Exercise both formats against an empty source before the independent probes.
+(
+  cd "$source_dir/../.."
+  printf '<configuration><packageSources><clear/></packageSources></configuration>' > "$work/offline.config"
+  for solution in Azesp.CodeGen.sln Azesp.CodeGen.slnx; do
+    dotnet restore "$solution" -m:1 --configfile "$work/offline.config"
+    for configuration in Debug Release; do
+      dotnet build "$solution" -m:1 -c "$configuration" --no-incremental --no-restore
+      dotnet test "$solution" -m:1 -c "$configuration" --no-build --no-restore | tee "$work/assertions.log"
+      grep -Fq 'Passed Azesp.CodeGen.Tests assertions' "$work/assertions.log"
+    done
+  done
+)
 refs=()
 for dll in "$sdk"/packs/Microsoft.NETCore.App.Ref/10.0.16/ref/net10.0/*.dll; do
   refs+=("-reference:$dll")
