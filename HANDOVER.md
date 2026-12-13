@@ -10,3 +10,16 @@ Read [central milestones](https://github.com/Azesp/azesp-governance/blob/main/MI
 Run `bash tests/compiler/check.sh /path/to/dotnet-sdk-10.0.405-linux-x64.tar.gz` using the archive in the [workflow](.github/workflows/compiler-fixtures.yml). Compare two independent model builds, then verify the valid consumer and four rejected calls. These diagnostics come from the SDK compiler. A future generator must distinguish a required nullable initializer from a non-null constraint and preserve omitted defaults separately from explicit zero and null.
 
 Before generator implementation verify R04/R05 acceptance, #80/#87 signatures, compiler compatibility and writer assignment. This fixture uses neither shared draft package, external analyzers nor provider code.
+
+## Solution rollout (#11)
+Codex interactive, owner-directed via Azesp/azesp-governance#184 and #90 comment 7666668245. Exercise model and consumer semantics from the solution and retain independent deterministic compiler probes and four negative cases. No generator or IDE compatibility claim. Verify exact-head CI, both formats and configuration parity before independent acceptance. IDE verification remains pending. No publication or production pin change.
+
+## Independent review follow-up (SOL-03)
+
+Inventory every C#, F# and VB project below the solution root, including generated source trees. Only .git, bin and obj directories are ignored. A nested project missing from both files must fail validation. Symlinks are unsupported.
+
+Public same-repository PRs and main pushes only. Fork, unavailable head, private source, incomplete tree, submodule and mismatched archive inputs fail closed. The contents-read token is used only to request the immutable Git tree. The job checks each public archive file against its Git blob ID before running repository code. No privileged target event or fallback to a different revision. The isolated SDK still uses empty or local package sources and retains the independent fixtures.
+
+## SOL-05/06/07 review corrections
+
+Codex interactive, issue #11. Reject unsupported SLNX attributes, nested projects, folder nesting and configuration overrides. Retain explicit Debug and Release Any CPU mappings in SLN and SDK defaults in SLNX. Validate tar inventory, Git object IDs, entry types and executable flags before executing any repository code. Reject unexpected or missing paths and compare the materialized tree. Canonical sources live in Azesp/azesp-governance under scripts/library-solutions. Run python3 scripts/check-solution-copies.py /path/to/sibling-checkouts from governance to detect drift.
