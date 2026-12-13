@@ -81,6 +81,7 @@ bindings() {
 }
 cat > Alias.cs <<'CS'
 using Azesp.Attributes;
+namespace @event.@class;
 public class Row {
     [BindingAlias("product")] public string Name => "";
     [Sensitive, BindingAlias("secret")] public string Token => "";
@@ -94,9 +95,12 @@ done
 diff -r alpha beta
 grep -rF --include='*.cs' '"product"' alpha/generated
 if grep -rE --include='*.cs' 'secret|Token' alpha/generated; then exit 1; fi
-for id in AZB001 AZB002; do
+for id in AZB001 AZB002 AZB003; do
   if [[ "$id" == AZB001 ]]; then
     sed 's/"product"/" "/' Alias.cs > Bad.cs
+  elif [[ "$id" == AZB003 ]]; then
+    cp Alias.cs Bad.cs
+    echo "internal static class RowBindingFields {}" >> Bad.cs
   else
     sed 's/"product"/"SECRET"/' Alias.cs > Bad.cs
   fi
