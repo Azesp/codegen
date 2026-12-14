@@ -3,10 +3,16 @@ set -euo pipefail
 source_dir=$(cd "$(dirname "$0")" && pwd)
 archive=$(realpath "${1:?Linux x64 SDK archive required}")
 attrs=$(realpath "${2:-$source_dir/../../../attributes/src/Azesp.Attributes}")
+data=$(realpath "${3:-$source_dir/../../../data-access/src/Azesp.DataAccess}")
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 cd "$work"
-mkdir sdk first second
+mkdir sdk first second catalog
+cp "$data"/{Query.cs,SingleResult.cs} catalog/
+sha256sum -c <<'CATALOG'
+dccef64c6076ec0aa0e37f7048656e74a2ff5de687e42d80937028456cd234ae  catalog/Query.cs
+24ec66be52080a725905b4cb2bc1073e83539ce8b70ffa19ae78fcbc7a00f3ff  catalog/SingleResult.cs
+CATALOG
 cp "$archive" sdk.tar.gz
 echo '04194d97c08e371b9a91fa0617ad23dc6b228d3f7c776201c01af1433d569f95f3f30c88c6617c3bbc70f54eb8b4c4333a8b02bdb3ec80fb684dce54e2a37da5  sdk.tar.gz' | sha512sum -c
 env -i PATH=/usr/bin:/bin tar -xzf sdk.tar.gz -C sdk
@@ -30,8 +36,9 @@ env -i HOME="$work" PATH=/usr/bin:/bin DOTNET_ROOT="$sdk" DOTNET_CLI_HOME="$work
   for solution in Azesp.CodeGen.sln Azesp.CodeGen.slnx; do
     dotnet restore "$solution" -m:1 --configfile "$work/offline.config"
     for configuration in Debug Release; do
-      dotnet build "$solution" -m:1 -c "$configuration" --no-incremental --no-restore
-      dotnet test "$solution" -m:1 -c "$configuration" --no-build --no-restore | tee "$work/assertions.log"
+      dotnet build "$solution" -p:CatalogSources="$work/catalog" -m:1 -c "$configuration" --no-incremental --no-restore
+      dotnet test "$solution" -p:CatalogSources="$work/catalog" -m:1 -c "$configuration" --no-build --no-restore | tee "$work/assertions.log"
+      grep -Fq 'Good Looks catalog projection passed' "$work/assertions.log"
       grep -Fq 'Passed Azesp.CodeGen.Tests assertions' "$work/assertions.log"
       grep -Fq 'Passed Azesp.CodeGen.Smoke assertions' "$work/assertions.log"
     done

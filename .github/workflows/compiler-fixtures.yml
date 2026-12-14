@@ -118,4 +118,10 @@ jobs:
               "https://raw.githubusercontent.com/Azesp/attributes/ba8ab710effdc04fc0cab915a3e42ebfacf97812/src/Azesp.Attributes/$file" \
               -o "$sdk/attributes/$file"
           done
-          bash tests/compiler/check.sh "$sdk/sdk.tar.gz" "$sdk/attributes"
+          mkdir "$sdk/catalog"
+          for file in Query.cs SingleResult.cs; do
+            curl -fsS --retry 2 --max-time 30 --proto '=https' \
+              "https://raw.githubusercontent.com/Azesp/data-access/735699577ac3cc34c5230dafde912741b7cdac70/src/Azesp.DataAccess/$file" \
+              -o "$sdk/catalog/$file"
+          done
+          bash tests/compiler/check.sh "$sdk/sdk.tar.gz" "$sdk/attributes" "$sdk/catalog"
