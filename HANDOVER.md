@@ -37,3 +37,10 @@ Codex added bounded, tenant-scoped search to the existing Good Looks
 fixture. Replay the README commands and inspect both solution formats for
 the search and detail assertions. Review unchanged input pins against
 Governance #216. No provider, deployment or publication acceptance.
+
+## Category browsing (#20)
+Codex added category counts and per-category product pages to the existing
+catalog test fixture. Review stable sorting, hidden-category behavior,
+cross-tenant exclusions and unchanged compiler input hashes. Reproduce
+with the README compiler suite and category commands. The source permission
+remains limited to the existing non-packable local and CI tests.
