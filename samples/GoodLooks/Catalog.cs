@@ -70,18 +70,18 @@ internal static class Catalog
         }
     }
 
-    internal static string Search(DataTable snapshot, Guid tenant, string term, string fields,
-        int offset, int limit, CancellationToken token)
+    private static void CheckPage(Guid tenant, int offset, int limit, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (tenant == Guid.Empty || term.Length > 80 || string.IsNullOrWhiteSpace(term) ||
-            offset is < 0 or > 10000 || limit is < 1 or > 50)
-            throw new ArgumentException("Invalid catalog search");
+        if (tenant == Guid.Empty || offset is < 0 or > 10000 || limit is < 1 or > 50)
+            throw new ArgumentException("Invalid catalog page");
+    }
 
-        var selected = SelectFields(fields);
+    private static IEnumerable<(Product Item, Guid CategoryId, string Category)> Listings(
+        DataTable snapshot, Guid tenant, CancellationToken token)
+    {
         var seen = new HashSet<Guid>();
-        var matches = new List<Product>();
-        string query = term.Trim();
+        var categories = new Dictionary<Guid, string>();
         foreach (var row in Published(snapshot, tenant, token))
         {
             Guid id = row.Field<Guid>("PublicId");
@@ -89,10 +89,55 @@ internal static class Catalog
                 throw new InvalidOperationException("Invalid catalog identity");
             string name = row.Field<string>("DisplayName") ??
                 throw new InvalidOperationException("Missing product name");
-            if (name.Contains(query, StringComparison.OrdinalIgnoreCase))
-                matches.Add(new Product { PublicId = id, DisplayName = name });
+            Guid categoryId = row.Field<Guid>("CategoryId");
+            string? category = row.Field<string>("Category");
+            if (categoryId == Guid.Empty || string.IsNullOrWhiteSpace(category) ||
+                (categories.TryGetValue(categoryId, out var existing) && existing != category))
+                throw new InvalidOperationException("Invalid category");
+            categories[categoryId] = category;
+            yield return (new Product { PublicId = id, DisplayName = name }, categoryId, category);
         }
+    }
 
+    internal static string Categories(DataTable snapshot, Guid tenant, int offset, int limit,
+        CancellationToken token)
+    {
+        CheckPage(tenant, offset, limit, token);
+        var page = Listings(snapshot, tenant, token)
+            .GroupBy(x => x.CategoryId)
+            .Select(group => new { id = group.Key, name = group.First().Category, count = group.Count() })
+            .OrderBy(x => x.name, StringComparer.OrdinalIgnoreCase).ThenBy(x => x.id)
+            .Skip(offset).Take(limit).ToArray();
+        token.ThrowIfCancellationRequested();
+        return JsonSerializer.Serialize(page);
+    }
+
+    internal static string Search(DataTable snapshot, Guid tenant, string term, string fields,
+        int offset, int limit, CancellationToken token)
+    {
+        CheckPage(tenant, offset, limit, token);
+        if (term.Length > 80 || string.IsNullOrWhiteSpace(term))
+            throw new ArgumentException("Invalid catalog search");
+        string query = term.Trim();
+        return ProductPage(Listings(snapshot, tenant, token)
+            .Where(x => x.Item.DisplayName.Contains(query, StringComparison.OrdinalIgnoreCase))
+            .Select(x => x.Item), fields, offset, limit, token);
+    }
+
+    internal static string ByCategory(DataTable snapshot, Guid tenant, string category, string fields,
+        int offset, int limit, CancellationToken token)
+    {
+        CheckPage(tenant, offset, limit, token);
+        if (!Guid.TryParseExact(category, "D", out var key) || key == Guid.Empty)
+            throw new ArgumentException("Invalid category");
+        return ProductPage(Listings(snapshot, tenant, token)
+            .Where(x => x.CategoryId == key).Select(x => x.Item), fields, offset, limit, token);
+    }
+
+    private static string ProductPage(IEnumerable<Product> matches, string fields, int offset,
+        int limit, CancellationToken token)
+    {
+        var selected = SelectFields(fields);
         // The public ID breaks ties independently of insertion order and locale.
         var page = matches.OrderBy(x => x.DisplayName, StringComparer.OrdinalIgnoreCase)
             .ThenBy(x => x.PublicId).Skip(offset).Take(limit)

@@ -77,3 +77,25 @@ inputs](https://github.com/Azesp/codegen/pull/17#issuecomment-7686856164).
 The two pinned files and their digests are unchanged. Search operates on a
 synthetic in-memory snapshot. Do not publish the consumer or infer a
 production query plan, API contract or provider clearance from this test.
+
+### Browse categories
+
+Use the same non-packable test fixture after running the compiler suite.
+
+```bash
+catalog=tests/Azesp.CodeGen.Smoke/bin/Release/net10.0/Azesp.CodeGen.Smoke.dll
+dotnet "$catalog" categories 0 10
+dotnet "$catalog" category 01900000-0000-7000-8000-000000000012 id,name 0 2
+```
+
+The first command lists **Scarves** (2) and **Shirts** (1). Each entry
+contains its public ID, name and published product count for the fixed tenant.
+The second command selects the two scarves by category ID. Both commands use
+the same offset and page-size bounds as search. Equal names sort by public
+ID, and the product list accepts the same generated public field aliases.
+
+Unknown categories and categories with no visible products return an empty
+array. A malformed or empty GUID, a private field or an invalid page exits
+with code 2. Conflicting names for one visible category ID and duplicate
+product IDs fail validation before paging. This flat, synthetic example
+does not establish a deployed API schema or support nested categories.

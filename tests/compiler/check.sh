@@ -39,6 +39,7 @@ env -i HOME="$work" PATH=/usr/bin:/bin DOTNET_ROOT="$sdk" DOTNET_CLI_HOME="$work
       dotnet build "$solution" -p:CatalogSources="$work/catalog" -m:1 -c "$configuration" --no-incremental --no-restore
       dotnet test "$solution" -p:CatalogSources="$work/catalog" -m:1 -c "$configuration" --no-build --no-restore | tee "$work/assertions.log"
       grep -Fq 'Good Looks catalog projection passed' "$work/assertions.log"
+      grep -Fq 'Good Looks catalog categories passed' "$work/assertions.log"
       grep -Fq 'Good Looks catalog search passed' "$work/assertions.log"
       grep -Fq 'Passed Azesp.CodeGen.Tests assertions' "$work/assertions.log"
       grep -Fq 'Passed Azesp.CodeGen.Smoke assertions' "$work/assertions.log"
