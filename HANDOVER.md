@@ -31,3 +31,9 @@ Codex implemented a disconnected catalog detail projection. Run the README
 compiler suite with pinned sibling sources. Review tenant filtering, exact
 field output, rejection cases and source hashes before accepting this sample.
 Leave provider and deployed API verification with their owning milestones.
+
+## Catalog search (#18)
+Codex added bounded, tenant-scoped search to the existing Good Looks
+fixture. Replay the README commands and inspect both solution formats for
+the search and detail assertions. Review unchanged input pins against
+Governance #216. No provider, deployment or publication acceptance.
