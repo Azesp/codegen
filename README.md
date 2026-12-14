@@ -54,3 +54,26 @@ fields and invalid IDs return exit 2. Missing or unpublished products return
 The trusted tenant and synthetic snapshot are fixed by the demo. A deployed
 service must supply authorized tenant context and an accepted data source.
 No authentication, database, API deployment or redistribution is included.
+
+### Search the same catalog
+
+After the compiler suite above, run the test executable locally.
+
+```bash
+dotnet tests/Azesp.CodeGen.Smoke/bin/Release/net10.0/Azesp.CodeGen.Smoke.dll search linen id,name 0 2
+```
+
+The arguments are a literal name substring, comma-separated public fields,
+zero-based offset (0–10000) and page size (1–50). These bounds are fixture
+choices. Search trims the term, rejects blank or over-80-character inputs,
+and uses ordinal case-insensitive matching. It searches only published
+products in the fixed tenant and rejects duplicate public IDs before paging.
+Results sort by display name then public ID. The first two linen results
+are scarves with IDs ending in 3 and 4. Offset 2 returns the shirt.
+An empty page returns `[]`. Invalid requests exit 2 without product data.
+
+Only the existing isolated test fixture uses the [owner-authorized
+inputs](https://github.com/Azesp/codegen/pull/17#issuecomment-7686856164).
+The two pinned files and their digests are unchanged. Search operates on a
+synthetic in-memory snapshot. Do not publish the consumer or infer a
+production query plan, API contract or provider clearance from this test.

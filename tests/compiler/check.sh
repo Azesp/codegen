@@ -39,10 +39,14 @@ env -i HOME="$work" PATH=/usr/bin:/bin DOTNET_ROOT="$sdk" DOTNET_CLI_HOME="$work
       dotnet build "$solution" -p:CatalogSources="$work/catalog" -m:1 -c "$configuration" --no-incremental --no-restore
       dotnet test "$solution" -p:CatalogSources="$work/catalog" -m:1 -c "$configuration" --no-build --no-restore | tee "$work/assertions.log"
       grep -Fq 'Good Looks catalog projection passed' "$work/assertions.log"
+      grep -Fq 'Good Looks catalog search passed' "$work/assertions.log"
       grep -Fq 'Passed Azesp.CodeGen.Tests assertions' "$work/assertions.log"
       grep -Fq 'Passed Azesp.CodeGen.Smoke assertions' "$work/assertions.log"
     done
   done
+  env -i PATH=/usr/bin:/bin HOME="$work" DOTNET_ROOT="$sdk" DOTNET_CLI_TELEMETRY_OPTOUT=1 \
+    python3 -I -B "$source_dir/check-search.py" "$sdk/dotnet" \
+    tests/Azesp.CodeGen.Smoke/bin/Release/net10.0/Azesp.CodeGen.Smoke.dll
 )
 refs=()
 for dll in "$sdk"/packs/Microsoft.NETCore.App.Ref/10.0.16/ref/net10.0/*.dll; do
