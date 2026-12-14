@@ -18,6 +18,10 @@ if (Assembly.GetExecutingAssembly().GetReferencedAssemblies()
     .Any(x => x.Name == "Azesp.CodeGen" || x.Name!.StartsWith("Microsoft.CodeAnalysis", StringComparison.Ordinal)))
     throw new Exception("Compiler dependency leaked into the consumer");
 
+#if GOODLOOKS
+return await GoodLooks.Demo.RunAsync(args);
+#endif
+
 namespace Catalog
 {
     internal sealed class Mixed

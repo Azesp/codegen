@@ -33,3 +33,24 @@ Binding is opt-in per property. A public getter on an unannotated property
 does not opt it in. A public property with a private setter is eligible when
 annotated. Non-public properties and non-public getters are rejected even
 when annotated. AZB003 reports a conflicting generated type name.
+
+## Good Looks catalog detail sample
+
+Run the existing compiler suite with the SDK archive and sibling checkouts
+of Attributes (revision above) and Data Access at
+`735699577ac3cc34c5230dafde912741b7cdac70`. The script verifies the two
+reader source files by SHA-256 before compiling them into the non-packable
+smoke consumer. The normal generator build has no Data Access dependency.
+
+```bash
+bash tests/compiler/check.sh /path/to/sdk.tar.gz ../attributes/src/Azesp.Attributes ../data-access/src/Azesp.DataAccess
+dotnet tests/Azesp.CodeGen.Smoke/bin/Release/net10.0/Azesp.CodeGen.Smoke.dll catalog 01900000-0000-7000-8000-000000000001 id,name
+```
+
+Expected output is `{"id":"01900000-0000-7000-8000-000000000001","name":"Linen shirt"}`.
+Select just `name` for a smaller response. Unknown, sensitive or repeated
+fields and invalid IDs return exit 2. Missing or unpublished products return
+3. Duplicate published records fail the reader's cardinality check.
+The trusted tenant and synthetic snapshot are fixed by the demo. A deployed
+service must supply authorized tenant context and an accepted data source.
+No authentication, database, API deployment or redistribution is included.

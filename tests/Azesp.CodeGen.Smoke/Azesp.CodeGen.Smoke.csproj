@@ -13,6 +13,13 @@
     <ProjectReference Include="../../src/Azesp.CodeGen/Azesp.CodeGen.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
+  <PropertyGroup Condition="'$(CatalogSources)' != ''">
+    <DefineConstants>$(DefineConstants);GOODLOOKS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(CatalogSources)' != ''">
+    <Compile Include="../../samples/GoodLooks/*.cs" />
+    <Compile Include="$(CatalogSources)/Query.cs;$(CatalogSources)/SingleResult.cs" />
+  </ItemGroup>
   <Target Name="RunAssertions" AfterTargets="VSTest">
     <Exec Command="&quot;$(DOTNET_ROOT)/dotnet&quot; &quot;$(TargetPath)&quot;" />
     <Message Importance="high" Text="Passed $(MSBuildProjectName) assertions" />
