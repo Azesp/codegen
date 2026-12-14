@@ -112,4 +112,10 @@ jobs:
             https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-linux-x64.tar.gz \
             -o "$sdk/sdk.tar.gz"
           python3 -I validate-solutions.py Azesp.CodeGen.sln --test-omission
-          bash tests/compiler/check.sh "$sdk/sdk.tar.gz"
+          mkdir "$sdk/attributes"
+          for file in Attributes.cs Azesp.Attributes.csproj; do
+            curl -fsS --retry 2 --max-time 30 --proto '=https' \
+              "https://raw.githubusercontent.com/Azesp/attributes/ba8ab710effdc04fc0cab915a3e42ebfacf97812/src/Azesp.Attributes/$file" \
+              -o "$sdk/attributes/$file"
+          done
+          bash tests/compiler/check.sh "$sdk/sdk.tar.gz" "$sdk/attributes"

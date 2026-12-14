@@ -1,3 +1,5 @@
 <Solution>
   <Project Path="tests/compiler/Azesp.CodeGen.Tests.csproj" />
+  <Project Path="src/Azesp.CodeGen/Azesp.CodeGen.csproj" />
+  <Project Path="tests/Azesp.CodeGen.Smoke/Azesp.CodeGen.Smoke.csproj" />
 </Solution>

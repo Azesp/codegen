@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <UseSharedCompilation>false</UseSharedCompilation>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Azesp.Attributes" Version="[0.1.0-local]" />
+    <ProjectReference Include="../../src/Azesp.CodeGen/Azesp.CodeGen.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <Target Name="RunAssertions" AfterTargets="VSTest">
+    <Exec Command="&quot;$(DOTNET_ROOT)/dotnet&quot; &quot;$(TargetPath)&quot;" />
+    <Message Importance="high" Text="Passed $(MSBuildProjectName) assertions" />
+  </Target>
+</Project>

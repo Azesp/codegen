@@ -23,3 +23,5 @@ Public same-repository PRs and main pushes only. Fork, unavailable head, private
 ## SOL-05/06/07 review corrections
 
 Codex interactive, issue #11. Reject unsupported SLNX attributes, nested projects, folder nesting and configuration overrides. Retain explicit Debug and Release Any CPU mappings in SLN and SDK defaults in SLNX. Validate tar inventory, Git object IDs, entry types and executable flags before executing any repository code. Reject unexpected or missing paths and compare the materialized tree. Canonical sources live in Azesp/azesp-governance under scripts/library-solutions. Run python3 scripts/check-solution-copies.py /path/to/sibling-checkouts from governance to detect drift.
+
+#14 catalog binding generator consumes actual Attributes metadata. See README.md for the local feed and tests. SDK 10.0.405 only. Keep Roslyn out of the consumer runtime. Pending independent review, no publication.
