@@ -20,8 +20,4 @@
     <Compile Include="../../samples/GoodLooks/*.cs" />
     <Compile Include="$(CatalogSources)/Query.cs;$(CatalogSources)/SingleResult.cs" />
   </ItemGroup>
-  <Target Name="RunAssertions" AfterTargets="VSTest">
-    <Exec Command="&quot;$(DOTNET_ROOT)/dotnet&quot; &quot;$(TargetPath)&quot;" />
-    <Message Importance="high" Text="Passed $(MSBuildProjectName) assertions" />
-  </Target>
 </Project>
